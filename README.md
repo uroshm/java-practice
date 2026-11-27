@@ -15,4 +15,8 @@ Install JDK 21. Use the included Gradle wrapper from the project root:
 ./gradlew spotlessApply                             # Format Java code
 ```
 
-Exercises live in `app/src/main/java`; tests live in `app/src/test/java`.
+## Folder structure
+
+Each subfolder under `app/src/main/java/practice/java/` is a separate problem set,
+potentially drawn from a different company's interview problem bank. Corresponding
+tests live under `app/src/test/java/practice/java/` with matching folders.
