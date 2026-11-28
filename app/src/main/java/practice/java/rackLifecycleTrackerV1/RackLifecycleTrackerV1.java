@@ -1,4 +1,4 @@
-package practice.java.rackLifecycleTracker;
+package practice.java.rackLifecycleTrackerV1;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -14,8 +14,8 @@ import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
-public class RackLifecycleTracker implements Observable {
-    public RackLifecycleTracker() {
+public class RackLifecycleTrackerV1 implements Observable {
+    public RackLifecycleTrackerV1() {
         initTransitionValidator();
     }
 
