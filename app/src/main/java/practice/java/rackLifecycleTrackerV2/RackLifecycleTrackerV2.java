@@ -1,8 +1,93 @@
 package practice.java.rackLifecycleTrackerV2;
 
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 import lombok.extern.slf4j.Slf4j;
+import practice.java.rackLifecycleTrackerV2.Events.Listener;
+import practice.java.rackLifecycleTrackerV2.Exceptions.RackAlreadyExistsException;
+import practice.java.rackLifecycleTrackerV2.Exceptions.RackNotFoundException;
+import practice.java.rackLifecycleTrackerV2.Rules.Rule;
+import practice.java.rackLifecycleTrackerV2.Rules.TransitionRule;
 
 @Slf4j
 public class RackLifecycleTrackerV2 {
-    public RackLifecycleTrackerV2() {}
+    Map<String, Rack> rackById = new HashMap<>();
+    List<Rule<Rack, Status>> rackRules = new ArrayList<>();
+
+    private List<Transition> transitions = new ArrayList<>();
+
+    private List<Listener<Transition>> listeners = new ArrayList<>();
+
+    public void registerListener(Listener<Transition> listener) {
+        Objects.requireNonNull(listener);
+        listeners.add(listener);
+    }
+
+    public List<Transition> getTransitions() {
+        return List.copyOf(transitions);
+    }
+
+    public RackLifecycleTrackerV2() {
+        rackRules.add(new TransitionRule());
+    }
+
+    public boolean registerRack(String id) {
+        if (rackById.containsKey(id))
+            throw new RackAlreadyExistsException(
+                    "There is already a rack in our dataset with id " + id);
+        else {
+            rackById.put(id, new Rack(id));
+            return true;
+        }
+    }
+
+    public Status getStatusByRackId(String rackId) {
+        var rack = rackById.get(rackId);
+        if (rack == null) throw new RackNotFoundException("Could not find rack by id " + rackId);
+        return rack.getCurrentStatus();
+    }
+
+    public boolean transitionRack(String rackId, Status endStatus) {
+        var rack = rackById.get(rackId);
+        if (rack == null) throw new RackNotFoundException("Could not find rack by id " + rackId);
+
+        var isValid = rackRules.get(0).isValid(rack, endStatus);
+        if (isValid) {
+            Status previousStatus = rack.getCurrentStatus();
+            if (rack.getCurrentStatus() == Status.ON_HOLD) {
+                rack.setCurrentStatus(rack.getPreHoldStatus());
+                rack.setPreHoldStatus(null);
+            } else {
+
+                if (endStatus == Status.ON_HOLD) {
+                    rack.setPreHoldStatus(previousStatus);
+                }
+
+                rack.setCurrentStatus(endStatus);
+            }
+            var newTransition =
+                    new Transition(
+                            rack.getRackId(), previousStatus, endStatus, LocalDateTime.now());
+            transitions.add(newTransition);
+
+            for (Listener<Transition> listener : listeners) {
+                try {
+                    listener.consume(newTransition);
+                } catch (Exception ex) {
+                    log.error(
+                            "Listener "
+                                    + listener
+                                    + " did not capture transition and may be having issues, please investigate.");
+                }
+            }
+            return true;
+        } else {
+            log.error("Invalid transition requested for rack " + rack.getRackId());
+            return false;
+        }
+    }
 }
