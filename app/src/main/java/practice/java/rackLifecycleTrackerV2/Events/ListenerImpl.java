@@ -3,18 +3,27 @@ package practice.java.rackLifecycleTrackerV2.Events;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import lombok.Getter;
 import practice.java.rackLifecycleTrackerV2.Transition;
 
-public class ListenerExample1 implements Listener<Transition> {
+public class ListenerImpl implements Listener<Transition> {
+
+    @Getter private final String id;
 
     private List<Transition> transitions = new ArrayList<>();
+
+    public List<Transition> getTransitions() {
+        return List.copyOf(transitions);
+    }
+
+    public ListenerImpl(String id) {
+        this.id = id;
+    }
 
     @Override
     public boolean consume(Transition message) {
         validateMessage(message);
-        transitions.add(message);
-
-        return true;
+        return transitions.add(message);
     }
 
     private void validateMessage(Transition message) {

@@ -1,7 +1,17 @@
 package practice.java.rackLifecycleTrackerV2;
 
-import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.junit.jupiter.MockitoExtension;
+import practice.java.rackLifecycleTrackerV2.Events.ListenerImpl;
+
+@ExtendWith(MockitoExtension.class)
 public class RackLifecycleTrackerV2Test {
 
     @Test
@@ -25,17 +35,26 @@ public class RackLifecycleTrackerV2Test {
         tracker.transitionRack("RACK-001", Status.MATERIAL_ORDERED);
         tracker.transitionRack("RACK-001", Status.BUILT);
     }
-}
 
-/*
- *
- * PLANNED → MATERIAL_ORDERED → BUILT → SHIPPED → LANDED → LIVE
- *
- * The tracker should support registering racks, retrieving their current state,
- * and transitioning racks between states.
- *
- * Only valid state transitions are allowed. Invalid transitions should be
- * rejected.
- *
- *
- */
+    @Test
+    void testObserverFailure() {
+        RackLifecycleTrackerV2 tracker = new RackLifecycleTrackerV2();
+        tracker.registerRack("RACK-001");
+        var listenerA = new ListenerImpl("A");
+        var listenerB = mock(ListenerImpl.class);
+        var listenerC = new ListenerImpl("C");
+
+        tracker.registerListener(listenerA);
+        tracker.registerListener(listenerB);
+        tracker.registerListener(listenerC);
+
+        when(listenerB.consume(any(Transition.class))).thenThrow(RuntimeException.class);
+
+        var result = tracker.transitionRack("RACK-001", Status.MATERIAL_ORDERED);
+
+        assertTrue(result);
+        assertEquals(1, listenerA.getTransitions().size());
+        assertEquals(0, listenerB.getTransitions().size());
+        assertEquals(1, listenerC.getTransitions().size());
+    }
+}
