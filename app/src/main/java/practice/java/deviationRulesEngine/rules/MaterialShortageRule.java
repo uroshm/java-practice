@@ -13,36 +13,34 @@ public class MaterialShortageRule implements Rule {
     @Override
     public Optional<Alert> run(Rack rack) throws Exception {
         Objects.requireNonNull(rack.getMaterials());
-        if (rack.getMaterials().isEmpty()) return Optional.empty();
+        if (rack.getMaterials().isEmpty())
+            return Optional.empty();
 
         Optional<Alert> highestAlert = Optional.empty();
         for (var material : rack.getMaterials()) {
             Objects.requireNonNull(material.getAvailableQuantity());
             Objects.requireNonNull(material.getRequiredQuantity());
-            int delta =
-                    Math.max(0, material.getRequiredQuantity() - material.getAvailableQuantity());
+            int delta = Math.max(0, material.getRequiredQuantity() - material.getAvailableQuantity());
             double shortagePct = (double) delta / (double) material.getRequiredQuantity();
 
             if (shortagePct > 0 && shortagePct <= 0.5) {
                 if (highestAlert.isEmpty()) {
-                    highestAlert =
-                            Optional.of(
-                                    issueAlert(
-                                            rack.getRackId(),
-                                            this.ruleName,
-                                            "You are < 50% but over 0 percent short on this material "
-                                                    + shortagePct,
-                                            Severity.MEDIUM));
+                    highestAlert = Optional.of(
+                            issueAlert(
+                                    rack.getRackId(),
+                                    this.ruleName,
+                                    "You are < 50% but over 0 percent short on this material "
+                                            + shortagePct,
+                                    Severity.MEDIUM));
                 }
 
             } else if (shortagePct > 0 && shortagePct > 0.5) {
-                highestAlert =
-                        Optional.of(
-                                issueAlert(
-                                        rack.getRackId(),
-                                        this.ruleName,
-                                        "You are > 50% short on this material " + shortagePct,
-                                        Severity.HIGH));
+                highestAlert = Optional.of(
+                        issueAlert(
+                                rack.getRackId(),
+                                this.ruleName,
+                                "You are > 50% short on this material " + shortagePct,
+                                Severity.HIGH));
             } else {
                 continue;
             }

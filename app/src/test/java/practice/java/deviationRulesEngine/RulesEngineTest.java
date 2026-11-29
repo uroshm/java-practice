@@ -19,13 +19,12 @@ public class RulesEngineTest {
         var networkSwitches = new Material("Network switches", 2, 2);
         var coolingUnits = new Material("Cooling units", 4, 4);
 
-        Rack rack =
-                new Rack(
-                        "RACK-101",
-                        LocalDate.of(2026, 11, 10),
-                        null,
-                        Status.MATERIAL_ORDERED,
-                        List.of(powerSupplies, networkSwitches, coolingUnits));
+        Rack rack = new Rack(
+                "RACK-101",
+                LocalDate.of(2026, 11, 10),
+                null,
+                Status.MATERIAL_ORDERED,
+                List.of(powerSupplies, networkSwitches, coolingUnits));
 
         var buildDelayRule = new BuildDelayRule();
         buildDelayRule.setRackId("RACK-101");

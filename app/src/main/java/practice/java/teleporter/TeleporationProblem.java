@@ -16,10 +16,12 @@ class TeleporationProblem {
     private final int end;
     private final int[][] connections;
 
-    @Getter private List<Integer> path;
+    @Getter
+    private List<Integer> path;
 
     int getMinTeleportations() {
-        if (N <= 0 || broken.contains(start) || broken.contains(end)) return -1;
+        if (N <= 0 || broken.contains(start) || broken.contains(end))
+            return -1;
 
         Set<Integer> visited = new HashSet<>();
         Queue<Integer> queue = new ArrayDeque<>();

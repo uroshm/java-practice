@@ -11,11 +11,14 @@ public class UndirectedGraph {
             int node, int parent, Map<Integer, List<Integer>> graph, Set<Integer> visited) {
         visited.add(node);
         for (int neighbor : graph.get(node)) {
-            if (neighbor == parent) continue;
+            if (neighbor == parent)
+                continue;
 
-            if (visited.contains(neighbor)) return true;
+            if (visited.contains(neighbor))
+                return true;
 
-            if (hasCycle(neighbor, node, graph, visited)) return true;
+            if (hasCycle(neighbor, node, graph, visited))
+                return true;
         }
 
         return false;

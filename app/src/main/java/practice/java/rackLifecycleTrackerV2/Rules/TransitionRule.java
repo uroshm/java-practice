@@ -29,7 +29,8 @@ public class TransitionRule implements Rule<Rack, Status> {
         Objects.requireNonNull(endStatus);
 
         Status currentStatus = rack.getCurrentStatus();
-        if (currentStatus == Status.ON_HOLD) return isOnHoldTransitionValid(rack, endStatus);
+        if (currentStatus == Status.ON_HOLD)
+            return isOnHoldTransitionValid(rack, endStatus);
         else
             return validEndStatusByStartStatus
                     .getOrDefault(rack.getCurrentStatus(), null)
@@ -38,7 +39,9 @@ public class TransitionRule implements Rule<Rack, Status> {
 
     private boolean isOnHoldTransitionValid(Rack rack, Status outputState) {
         Status preHoldStatus = rack.getPreHoldStatus();
-        if (preHoldStatus != null && outputState == preHoldStatus) return true;
-        else return false;
+        if (preHoldStatus != null && outputState == preHoldStatus)
+            return true;
+        else
+            return false;
     }
 }

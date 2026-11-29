@@ -8,7 +8,8 @@ import java.util.Queue;
 public class CoursePrereqProblem {
 
     public boolean canFinish(int numCourses, int[][] prereqs) {
-        if (numCourses == 0) return false;
+        if (numCourses == 0)
+            return false;
 
         List<List<Integer>> graph = new ArrayList<>();
 
@@ -25,7 +26,8 @@ public class CoursePrereqProblem {
 
         Queue<Integer> queue = new ArrayDeque<>();
         for (int z = 0; z < indegree.length; z++) {
-            if (indegree[z] == 0) queue.add(z);
+            if (indegree[z] == 0)
+                queue.add(z);
         }
 
         List<Integer> courseList = new ArrayList<Integer>();
@@ -35,7 +37,8 @@ public class CoursePrereqProblem {
 
             for (var prereq : graph.get(course)) {
                 indegree[prereq]--;
-                if (indegree[prereq] == 0) queue.add(prereq);
+                if (indegree[prereq] == 0)
+                    queue.add(prereq);
             }
         }
 

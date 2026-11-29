@@ -5,10 +5,15 @@ import lombok.Setter;
 
 public class Rack {
 
-    @Getter private String rackId;
+    @Getter
+    private String rackId;
 
-    @Getter @Setter private Status currentStatus;
-    @Getter @Setter private Status preHoldStatus;
+    @Getter
+    @Setter
+    private Status currentStatus;
+    @Getter
+    @Setter
+    private Status preHoldStatus;
 
     public Rack(String rackId) {
         this.rackId = rackId;

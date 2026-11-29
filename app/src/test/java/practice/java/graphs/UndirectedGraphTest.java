@@ -15,11 +15,10 @@ class UndirectedGraphTest {
     @Test
     void shouldDetectCycle() {
         // Triangle: 0 -- 1 -- 2 -- 0
-        Map<Integer, List<Integer>> graph =
-                Map.of(
-                        0, List.of(1, 2),
-                        1, List.of(0, 2),
-                        2, List.of(0, 1));
+        Map<Integer, List<Integer>> graph = Map.of(
+                0, List.of(1, 2),
+                1, List.of(0, 2),
+                2, List.of(0, 1));
 
         boolean result = undirectedGraph.hasCycle(0, -1, graph, new HashSet<>());
 
@@ -29,12 +28,11 @@ class UndirectedGraphTest {
     @Test
     void shouldNotDetectCycle() {
         // Chain: 0 -- 1 -- 2 -- 3
-        Map<Integer, List<Integer>> graph =
-                Map.of(
-                        0, List.of(1),
-                        1, List.of(0, 2),
-                        2, List.of(1, 3),
-                        3, List.of(2));
+        Map<Integer, List<Integer>> graph = Map.of(
+                0, List.of(1),
+                1, List.of(0, 2),
+                2, List.of(1, 3),
+                3, List.of(2));
 
         boolean result = undirectedGraph.hasCycle(0, -1, graph, new HashSet<>());
 
@@ -55,14 +53,13 @@ class UndirectedGraphTest {
         // Component 1: 0 -- 1 -- 2 (no cycle)
         // Component 2: 3 -- 4 -- 5 -- 3 (cycle)
 
-        Map<Integer, List<Integer>> graph =
-                Map.of(
-                        0, List.of(1),
-                        1, List.of(0, 2),
-                        2, List.of(1),
-                        3, List.of(4, 5),
-                        4, List.of(3, 5),
-                        5, List.of(3, 4));
+        Map<Integer, List<Integer>> graph = Map.of(
+                0, List.of(1),
+                1, List.of(0, 2),
+                2, List.of(1),
+                3, List.of(4, 5),
+                4, List.of(3, 5),
+                5, List.of(3, 4));
 
         assertTrue(undirectedGraph.hasAnyCycle(graph));
     }

@@ -48,8 +48,10 @@ public class EventProcessor {
 
     State getLatestState(String rackId) {
         var event = eventByRackId.getOrDefault(rackId, null);
-        if (event != null) return event.getStatus();
-        else return State.UNKNOWN;
+        if (event != null)
+            return event.getStatus();
+        else
+            return State.UNKNOWN;
     }
 
     enum State {

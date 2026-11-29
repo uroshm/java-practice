@@ -13,19 +13,24 @@ public class BuildDelayRule implements Rule {
     String ruleName;
     String rackId;
 
-    @Setter LocalDate evaluationDate;
+    @Setter
+    LocalDate evaluationDate;
 
     @Override
     public Optional<Alert> run(Rack rack) throws Exception {
         var plannedBuildDate = rack.getPlannedBuildDate();
         var actualBuildDate = rack.getActualBuildDate();
-        if (actualBuildDate != null) return Optional.empty();
-        if (plannedBuildDate == null) throw new Exception("Need a planned build date!");
-        if (evaluationDate == null) throw new Exception("No date to evaluate against.");
+        if (actualBuildDate != null)
+            return Optional.empty();
+        if (plannedBuildDate == null)
+            throw new Exception("Need a planned build date!");
+        if (evaluationDate == null)
+            throw new Exception("No date to evaluate against.");
 
         var delta = ChronoUnit.DAYS.between(plannedBuildDate, evaluationDate);
 
-        if (delta <= 1) return Optional.empty();
+        if (delta <= 1)
+            return Optional.empty();
         else if (delta >= 2 && delta <= 6)
             return Optional.of(
                     issueAlert(

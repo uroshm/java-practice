@@ -14,6 +14,7 @@ repositories {
 dependencies {
     implementation platform(org.springframework.boot.gradle.plugin.SpringBootPlugin.BOM_COORDINATES)
     implementation 'org.springframework.boot:spring-boot-starter-webmvc'
+    implementation 'org.apache.commons:commons-csv:1.14.1'
 
     compileOnly 'org.projectlombok:lombok'
     annotationProcessor platform(org.springframework.boot.gradle.plugin.SpringBootPlugin.BOM_COORDINATES)
@@ -35,7 +36,7 @@ java {
 
 spotless {
     java {
-        googleJavaFormat('1.30.0').aosp()
+        eclipse('4.41').configFile(rootProject.file('gradle/eclipse-java-formatter.properties'))
         removeUnusedImports()
         trimTrailingWhitespace()
         endWithNewline()

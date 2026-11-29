@@ -1,0 +1,15 @@
+rack_id,vendor_name,quantity,order_date,expected_delivery_date
+RACK-1001,Northstar Systems,12,2026-11-02,2026-12-10
+RACK-1002,Acme Infrastructure,5,2026-11-04,2026-12-02
+RACK-1003,"Vector, Inc.",8,2026-11-05,2026-12-15
+RACK-1004,Northstar Systems,0,2026-11-06,2026-12-12
+RACK-1005,Acme Infrastructure,ten,2026-11-07,2026-12-20
+RACK-1006,,3,2026-11-08,2026-12-08
+RACK-1007,"Vector, Inc.",6,2026-11-14,2026-11-10
+RACK-1008,Northstar Systems,4,2026-11-18,2026-12-28
+RACK-1003,"Vector, Inc.",2,2026-11-19,2026-12-29
+RACK-1009,Acme Infrastructure,7,2026-11-31,2026-12-20
+,Northstar Systems,1,2026-11-21,2026-12-22
+RACK-1010,Acme Infrastructure,10,2026-11-22,2027-01-05
+RACK-1011,Northstar Systems,-2,2026-11-23,2027-01-15
+RACK-1012,"Vector, Inc.",9,2026-11-25,2026-12-30

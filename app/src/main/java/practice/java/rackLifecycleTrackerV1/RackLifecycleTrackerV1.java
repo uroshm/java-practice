@@ -70,10 +70,10 @@ public class RackLifecycleTrackerV1 implements Observable {
                 }
                 currentRack.setCurrentState(destination);
 
-                if (destination.equals(State.ON_HOLD)) currentRack.setPrevState(source);
-                var newTransition =
-                        new Transition(
-                                currentRack.getRackId(), source, destination, LocalDateTime.now());
+                if (destination.equals(State.ON_HOLD))
+                    currentRack.setPrevState(source);
+                var newTransition = new Transition(
+                        currentRack.getRackId(), source, destination, LocalDateTime.now());
                 historyService.addTransition(newTransition);
                 notifyListeners(newTransition);
 
@@ -85,8 +85,10 @@ public class RackLifecycleTrackerV1 implements Observable {
     }
 
     public void addObserver(Observer observer) {
-        if (!observers.contains(observer)) observers.add(observer);
-        else throw new RuntimeException("This observer already exists");
+        if (!observers.contains(observer))
+            observers.add(observer);
+        else
+            throw new RuntimeException("This observer already exists");
     }
 
     public State getRackStateById(String id) {
@@ -132,8 +134,8 @@ class HistoryService {
 
     public void addTransition(Transition transition) {
         history.computeIfAbsent(
-                        transition.getRackId(),
-                        k -> Collections.synchronizedList(new ArrayList<>()))
+                transition.getRackId(),
+                k -> Collections.synchronizedList(new ArrayList<>()))
                 .add(transition);
     }
 

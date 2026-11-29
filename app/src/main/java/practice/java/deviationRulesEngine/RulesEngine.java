@@ -34,7 +34,8 @@ public class RulesEngine {
 
     void evaluateRack(Rack rack) throws Exception {
         Objects.requireNonNull(rack);
-        if (rules.isEmpty()) return;
+        if (rules.isEmpty())
+            return;
 
         alerts.removeIf(alert -> Objects.equals(alert.getRackId(), rack.getRackId()));
         for (var rule : rules) {
@@ -51,13 +52,13 @@ public class RulesEngine {
     }
 
     List<Alert> getRankedAlerts() {
-        if (alerts.size() == 0) return Collections.emptyList();
+        if (alerts.size() == 0)
+            return Collections.emptyList();
         return alerts.stream()
                 .sorted(
-                        (a, b) ->
-                                Integer.compare(
-                                        severityByRank.get(b.getSeverity()),
-                                        severityByRank.get(a.getSeverity())))
+                        (a, b) -> Integer.compare(
+                                severityByRank.get(b.getSeverity()),
+                                severityByRank.get(a.getSeverity())))
                 .toList();
     }
 }

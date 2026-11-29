@@ -34,12 +34,14 @@ public class RackLifecycleTrackerV2 {
         if (rack != null) {
             synchronized (rack) {
                 var transitions = historyByRack.get(rackId);
-                if (transitions == null || transitions.isEmpty()) return Collections.emptyList();
+                if (transitions == null || transitions.isEmpty())
+                    return Collections.emptyList();
                 else {
                     return List.copyOf(transitions);
                 }
             }
-        } else throw new RackNotFoundException("Could not find rack " + rackId);
+        } else
+            throw new RackNotFoundException("Could not find rack " + rackId);
     }
 
     public RackLifecycleTrackerV2() {
@@ -58,13 +60,15 @@ public class RackLifecycleTrackerV2 {
 
     public Status getStatusByRackId(String rackId) {
         var rack = rackById.get(rackId);
-        if (rack == null) throw new RackNotFoundException("Could not find rack by id " + rackId);
+        if (rack == null)
+            throw new RackNotFoundException("Could not find rack by id " + rackId);
         return rack.getCurrentStatus();
     }
 
     public boolean transitionRack(String rackId, Status endStatus) {
         var rack = rackById.get(rackId);
-        if (rack == null) throw new RackNotFoundException("Could not find rack by id " + rackId);
+        if (rack == null)
+            throw new RackNotFoundException("Could not find rack by id " + rackId);
         Transition transitionToNotify = null;
         boolean isTransitionSuccessful = false;
         synchronized (rack) {
@@ -83,13 +87,13 @@ public class RackLifecycleTrackerV2 {
 
                     rack.setCurrentStatus(endStatus);
                 }
-                var newTransition =
-                        new Transition(
-                                rack.getRackId(), previousStatus, endStatus, LocalDateTime.now());
+                var newTransition = new Transition(
+                        rack.getRackId(), previousStatus, endStatus, LocalDateTime.now());
                 var transitions = historyByRack.get(rack.getRackId());
                 if (transitions == null)
                     historyByRack.put(rack.getRackId(), new ArrayList<>(List.of(newTransition)));
-                else transitions.add(newTransition);
+                else
+                    transitions.add(newTransition);
 
                 transitionToNotify = newTransition;
                 isTransitionSuccessful = true;
@@ -97,7 +101,8 @@ public class RackLifecycleTrackerV2 {
                 log.error("Invalid transition requested for rack " + rack.getRackId());
             }
         }
-        if (transitionToNotify != null) notifyListeners(transitionToNotify);
+        if (transitionToNotify != null)
+            notifyListeners(transitionToNotify);
 
         return isTransitionSuccessful;
     }

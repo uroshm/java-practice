@@ -1,0 +1,6 @@
+package practice.java.rackOrdersParser.validation;
+
+public enum ValidatorName {
+    RACK_ID,
+    DELIVERY_DATES;
+}

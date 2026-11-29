@@ -7,13 +7,15 @@ public class LargestIslandProblem {
     int islandSize = 0;
 
     int findLargestIsland(int[][] grid) {
-        if (grid == null || grid.length == 0) return 0;
+        if (grid == null || grid.length == 0)
+            return 0;
 
         this.grid = grid;
         numRows = grid.length;
         numCols = grid[0].length;
 
-        if (numRows == 0 || numCols == 0) return 0;
+        if (numRows == 0 || numCols == 0)
+            return 0;
 
         int largestIsland = 0;
 
@@ -31,7 +33,8 @@ public class LargestIslandProblem {
     }
 
     private void dfs(int row, int col) {
-        if (row < 0 || col < 0 || row >= numRows || col >= numCols || grid[row][col] == 0) return;
+        if (row < 0 || col < 0 || row >= numRows || col >= numCols || grid[row][col] == 0)
+            return;
         if (grid[row][col] == 1) {
             islandSize++;
             grid[row][col] = 0;

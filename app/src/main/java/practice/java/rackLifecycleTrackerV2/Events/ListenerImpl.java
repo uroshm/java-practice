@@ -8,7 +8,8 @@ import practice.java.rackLifecycleTrackerV2.Transition;
 
 public class ListenerImpl implements Listener<Transition> {
 
-    @Getter private final String id;
+    @Getter
+    private final String id;
 
     private List<Transition> transitions = new ArrayList<>();
 
