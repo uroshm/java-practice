@@ -12,7 +12,7 @@ import java.net.URISyntaxException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
-import java.util.stream.Collectors;
+import java.util.Set;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -39,6 +39,30 @@ public class RackOrdersParserTest {
     }
 
     @Test
+    void reportsWrongFieldCountsByFileLine(@TempDir Path tempDir) throws IOException {
+        Path csv = Files.writeString(
+                tempDir.resolve("orders.csv"),
+                """
+                        rack_id,vendor_name,quantity,order_date,expected_delivery_date
+                        RACK-1001,Acme,2,2026-11-01
+                        RACK-1002,Acme,2,2026-11-01,2026-11-02,extra
+                        RACK-1003,"Vector, Inc.",2,2026-11-01,2026-11-02
+                        """);
+
+        var result = new RackOrdersParser().readCsv(csv);
+        var errors = result.getErrorsByRecord();
+
+        assertEquals(Set.of(2L, 3L), errors.keySet());
+        for (var error : errors.values()) {
+            assertFalse(error.isValid());
+            assertFalse(error.message().isEmpty());
+        }
+        assertEquals(
+                List.of(new RackOrder("RACK-1003", "Vector, Inc.", "2", "2026-11-01", "2026-11-02")),
+                result.getRackOrders());
+    }
+
+    @Test
     void reportsBothErrorsAndAcceptsOnlyTheNextRow(@TempDir Path tempDir) throws IOException {
         Path csv = Files.writeString(
                 tempDir.resolve("orders.csv"),
@@ -53,13 +77,10 @@ public class RackOrdersParserTest {
 
         var orders = parseResult.getRackOrders();
         var errors = parseResult.getErrorsByRecord();
-        assertEquals(1, errors.size());
-        var rejectedRow = errors.entrySet().iterator().next();
-        var record = rejectedRow.getKey();
-        var result = rejectedRow.getValue();
+        assertEquals(Set.of(2L), errors.keySet());
+        var result = errors.get(2L);
 
         assertAll(
-                () -> assertEquals("", record.get("rack_id")),
                 () -> assertFalse(result.isValid()),
                 () -> assertTrue(
                         result.message().stream()
@@ -113,25 +134,22 @@ public class RackOrdersParserTest {
         var parser = new RackOrdersParser();
 
         var parseResult = parser.readCsv(csv);
-        var errorsByQuantity = parseResult.getErrorsByRecord().entrySet().stream()
-                .collect(Collectors.toMap(
-                        entry -> entry.getKey().get("quantity"),
-                        entry -> entry.getValue().message()));
+        var errorsByLine = parseResult.getErrorsByRecord();
+        assertEquals(Set.of(2L, 4L), errorsByLine.keySet());
 
         assertAll(
                 () -> assertEquals(
                         List.of(new RackOrder("RACK-1001", "Acme", "2", "2026-11-01",
                                 "2026-11-02")),
                         parseResult.getRackOrders()),
-                () -> assertEquals(2, errorsByQuantity.size()),
                 () -> assertTrue(
-                        errorsByQuantity.getOrDefault("ten", List.of()).stream()
+                        errorsByLine.get(2L).message().stream()
                                 .anyMatch(message -> message.contains("integer")),
-                        "The first row should fail quantity validation"),
+                        "Line 2 should fail quantity validation"),
                 () -> assertTrue(
-                        errorsByQuantity.getOrDefault("3", List.of()).stream()
+                        errorsByLine.get(4L).message().stream()
                                 .anyMatch(message -> message.contains("not unique")),
-                        "The third row should fail duplicate validation"));
+                        "Line 4 should fail duplicate validation"));
     }
 
     @Test
@@ -147,7 +165,7 @@ public class RackOrdersParserTest {
         var result = parser.readCsv(csv);
 
         assertTrue(result.getRackOrders().isEmpty());
-        assertEquals(1, result.getErrorsByRecord().size());
+        assertEquals(Set.of(2L), result.getErrorsByRecord().keySet());
     }
 
     @Test
@@ -174,7 +192,7 @@ public class RackOrdersParserTest {
                 () -> assertEquals(
                         List.of(new RackOrder("RACK-1001", "Acme", "2", "2026-11-01", "2026-11-02")),
                         first.getRackOrders()),
-                () -> assertEquals(1, first.getErrorsByRecord().size()),
+                () -> assertEquals(Set.of(3L), first.getErrorsByRecord().keySet()),
                 () -> assertEquals(
                         List.of(new RackOrder("RACK-1001", "Acme", "3", "2026-11-01", "2026-11-02")),
                         second.getRackOrders()),

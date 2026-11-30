@@ -38,12 +38,13 @@ public class RackOrdersParser {
         try (Reader reader = Files.newBufferedReader(filePath, StandardCharsets.UTF_8);
                 CSVParser parser = format.parse(reader)) {
             for (CSVRecord record : parser) {
+                System.out.println("record " + record);
                 if (record.size() != REQUIRED_COLUMN_COUNT) {
                     var resultEntry = parseResult.getErrorsByRecord().getOrDefault(record,
                             new ValidationResult(false, new ArrayList<String>()));
                     resultEntry.message()
                             .add("You must have " + REQUIRED_COLUMN_COUNT + " properly populated in the CSV.");
-                    parseResult.getErrorsByRecord().put(record, resultEntry);
+                    parseResult.getErrorsByRecord().put(record.getRecordNumber() + 1, resultEntry);
                     continue;
                 }
                 validateRow(record, rackIds, parseResult);
@@ -83,7 +84,7 @@ public class RackOrdersParser {
                     resultEntry.message().addAll(vendorNameValidationResult.message());
                 if (!datesValidationResult.isValid())
                     resultEntry.message().addAll(datesValidationResult.message());
-                parseResult.getErrorsByRecord().put(record, resultEntry);
+                parseResult.getErrorsByRecord().put(record.getRecordNumber() + 1, resultEntry);
             }
         }
     }
