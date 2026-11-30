@@ -5,7 +5,6 @@ import java.io.Reader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -15,17 +14,17 @@ import java.util.Set;
 import org.apache.commons.csv.CSVFormat;
 import org.apache.commons.csv.CSVParser;
 import org.apache.commons.csv.CSVRecord;
-import practice.java.rackOrdersParser.validation.DeliveryDatesValidator;
-import practice.java.rackOrdersParser.validation.RackIdValidator;
+
 import practice.java.rackOrdersParser.validation.ValidationResult;
-import practice.java.rackOrdersParser.validation.Validator;
-import practice.java.rackOrdersParser.validation.inputs.DeliveryDates;
 import practice.java.rackOrdersParser.validation.inputs.RackIdInput;
+import practice.java.rackOrdersParser.validation.validators.QuantityValidator;
+import practice.java.rackOrdersParser.validation.validators.RackIdValidator;
+import practice.java.rackOrdersParser.validation.validators.Validator;
 
 public class RackOrdersParser {
 
     private final Validator<RackIdInput> rackIdValidator = new RackIdValidator();
-    private final Validator<DeliveryDates> deliveryDatesValidator = new DeliveryDatesValidator();
+    private final Validator<String> quantityValidator = new QuantityValidator();
 
     private List<RackOrder> orders = new ArrayList<>();
 
@@ -54,18 +53,47 @@ public class RackOrdersParser {
         String rackId = record.get("rack_id");
         String vendor = record.get("vendor_name");
         String quantity = record.get("quantity");
-        LocalDate orderDate = LocalDate.parse(record.get("order_date"));
-        LocalDate deliveryDate = LocalDate.parse(record.get("expected_delivery_date"));
+        String orderDate = record.get("order_date");
+        String deliveryDate = record.get("expected_delivery_date");
 
-        var rackIdResult = rackIdValidator.validate(
-                new RackIdInput(rackId, rackIds.contains(rackId) ? false : true));
-        if (rackIdResult.isValid()) {
+        var rackIdValidationResult = getRackIdResult(record, rackId, vendor, quantity, orderDate, deliveryDate);
+        var quantityValidationResult = getQuantityResult(record, rackId, vendor, quantity, orderDate, deliveryDate);
+
+        if (rackIdValidationResult.isValid() && quantityValidationResult.isValid()) {
             orders.add(
                     new RackOrder(
-                            rackId, vendor, Integer.valueOf(quantity), orderDate, deliveryDate));
+                            rackId, vendor, quantity, orderDate, deliveryDate));
+        } else {
+            var resultEntry = results.getOrDefault(record, new ValidationResult(false, new ArrayList<String>()));
+            if (resultEntry != null) {
+                if (!rackIdValidationResult.isValid())
+                    resultEntry.message().addAll(rackIdValidationResult.message());
+                if (!quantityValidationResult.isValid())
+                    resultEntry.message().addAll(quantityValidationResult.message());
+                results.put(record, resultEntry);
+            }
+
+        }
+
+    }
+
+    private ValidationResult getRackIdResult(CSVRecord record, String rackId, String vendor, String quantity,
+            String orderDate,
+            String deliveryDate) {
+        var rackIdResult = rackIdValidator.validate(
+                new RackIdInput(rackId, rackIds.contains(rackId) ? false : true));
+        if (rackIdResult.isValid())
             rackIds.add(rackId);
-        } else
-            results.put(record, rackIdResult);
+
+        return rackIdResult;
+    }
+
+    private ValidationResult getQuantityResult(CSVRecord record, String rackId, String vendor, String quantity,
+            String orderDate,
+            String deliveryDate) {
+        var quantityResult = quantityValidator.validate(
+                quantity);
+        return quantityResult;
     }
 }
 
