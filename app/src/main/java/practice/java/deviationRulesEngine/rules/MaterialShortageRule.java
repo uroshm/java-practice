@@ -33,7 +33,6 @@ public class MaterialShortageRule implements Rule {
                                             + shortagePct,
                                     Severity.MEDIUM));
                 }
-
             } else if (shortagePct > 0 && shortagePct > 0.5) {
                 highestAlert = Optional.of(
                         issueAlert(

@@ -17,9 +17,7 @@ public class SearchRotatedArrayProblem {
                 return mid;
             if (nums[mid] > nums[left] && target < nums[mid]) {
                 if (target >= nums[left]) {
-
                 } else {
-
                 }
                 right = mid;
             }

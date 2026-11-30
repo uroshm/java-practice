@@ -74,13 +74,11 @@ public class RackLifecycleTrackerV2 {
         synchronized (rack) {
             var isValid = rackRules.get(0).isValid(rack, endStatus);
             if (isValid) {
-
                 Status previousStatus = rack.getCurrentStatus();
                 if (rack.getCurrentStatus() == Status.ON_HOLD) {
                     rack.setCurrentStatus(rack.getPreHoldStatus());
                     rack.setPreHoldStatus(null);
                 } else {
-
                     if (endStatus == Status.ON_HOLD) {
                         rack.setPreHoldStatus(previousStatus);
                     }

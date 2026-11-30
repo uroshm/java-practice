@@ -4,7 +4,6 @@ import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -13,21 +12,20 @@ import java.net.URISyntaxException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
-import java.util.Map;
-import org.apache.commons.csv.CSVRecord;
+import java.util.stream.Collectors;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.NullAndEmptySource;
 import org.junit.jupiter.params.provider.ValueSource;
-import org.springframework.test.util.ReflectionTestUtils;
-import practice.java.rackOrdersParser.validation.ValidationResult;
 import practice.java.rackOrdersParser.validation.inputs.RackIdInput;
 import practice.java.rackOrdersParser.validation.validators.RackIdValidator;
+import practice.java.rackOrdersParser.validation.validators.VendorNameValidator;
 
 public class RackOrdersParserTest {
 
     private final RackIdValidator rackIdValidator = new RackIdValidator();
+    private final VendorNameValidator vendorNameValidator = new VendorNameValidator();
 
     @Test
     void readsMockCsvWithoutThrowing() throws URISyntaxException {
@@ -51,29 +49,29 @@ public class RackOrdersParserTest {
                         """);
         var parser = new RackOrdersParser();
 
-        parser.readCsv(csv);
+        var parseResult = parser.readCsv(csv);
 
-        List<?> orders = assertInstanceOf(
-                List.class, ReflectionTestUtils.getField(parser, "orders"));
-        Map<?, ?> errors = assertInstanceOf(
-                Map.class, ReflectionTestUtils.getField(parser, "results"));
+        var orders = parseResult.getRackOrders();
+        var errors = parseResult.getErrorsByRecord();
         assertEquals(1, errors.size());
         var rejectedRow = errors.entrySet().iterator().next();
-        var record = assertInstanceOf(CSVRecord.class, rejectedRow.getKey());
-        var result = assertInstanceOf(ValidationResult.class, rejectedRow.getValue());
+        var record = rejectedRow.getKey();
+        var result = rejectedRow.getValue();
 
         assertAll(
                 () -> assertEquals("", record.get("rack_id")),
                 () -> assertFalse(result.isValid()),
                 () -> assertTrue(
-                        result.message().stream().anyMatch(message -> message.contains("blank")),
+                        result.message().stream()
+                                .anyMatch(message -> message.contains("blank")),
                         "Expected a blank rack ID error"),
                 () -> assertTrue(
-                        result.message().stream().anyMatch(message -> message.contains("integer")),
+                        result.message().stream()
+                                .anyMatch(message -> message.contains("integer")),
                         "Expected an invalid quantity error"),
                 () -> assertEquals(
                         List.of("RACK-1001"),
-                        orders.stream().map(RackOrder.class::cast).map(RackOrder::rackId).toList()));
+                        orders.stream().map(RackOrder::rackId).toList()));
     }
 
     @ParameterizedTest
@@ -100,5 +98,86 @@ public class RackOrdersParserTest {
 
         assertFalse(result.isValid());
         assertTrue(result.message().stream().anyMatch(message -> message.contains("not unique")));
+    }
+
+    @Test
+    void onlyAcceptedRowsReserveRackIds(@TempDir Path tempDir) throws IOException {
+        Path csv = Files.writeString(
+                tempDir.resolve("orders.csv"),
+                """
+                        rack_id,vendor_name,quantity,order_date,expected_delivery_date
+                        RACK-1001,Acme,ten,2026-11-01,2026-11-02
+                        RACK-1001,Acme,2,2026-11-01,2026-11-02
+                        RACK-1001,Acme,3,2026-11-01,2026-11-02
+                        """);
+        var parser = new RackOrdersParser();
+
+        var parseResult = parser.readCsv(csv);
+        var errorsByQuantity = parseResult.getErrorsByRecord().entrySet().stream()
+                .collect(Collectors.toMap(
+                        entry -> entry.getKey().get("quantity"),
+                        entry -> entry.getValue().message()));
+
+        assertAll(
+                () -> assertEquals(
+                        List.of(new RackOrder("RACK-1001", "Acme", "2", "2026-11-01",
+                                "2026-11-02")),
+                        parseResult.getRackOrders()),
+                () -> assertEquals(2, errorsByQuantity.size()),
+                () -> assertTrue(
+                        errorsByQuantity.getOrDefault("ten", List.of()).stream()
+                                .anyMatch(message -> message.contains("integer")),
+                        "The first row should fail quantity validation"),
+                () -> assertTrue(
+                        errorsByQuantity.getOrDefault("3", List.of()).stream()
+                                .anyMatch(message -> message.contains("not unique")),
+                        "The third row should fail duplicate validation"));
+    }
+
+    @Test
+    void vendorValidationTest(@TempDir Path tempDir) throws IOException {
+        Path csv = Files.writeString(
+                tempDir.resolve("orders.csv"),
+                """
+                        rack_id,vendor_name,quantity,order_date,expected_delivery_date
+                        RACK-1001,,ten,2026-11-01,2026-11-02
+                        """);
+        var parser = new RackOrdersParser();
+
+        var result = parser.readCsv(csv);
+
+        assertTrue(result.getRackOrders().isEmpty());
+        assertEquals(1, result.getErrorsByRecord().size());
+    }
+
+    @Test
+    void keepsResultsAndRackIdsSeparateBetweenReads(@TempDir Path tempDir) throws IOException {
+        Path firstCsv = Files.writeString(
+                tempDir.resolve("first.csv"),
+                """
+                        rack_id,vendor_name,quantity,order_date,expected_delivery_date
+                        RACK-1001,Acme,2,2026-11-01,2026-11-02
+                        RACK-1002,Acme,ten,2026-11-01,2026-11-02
+                        """);
+        Path secondCsv = Files.writeString(
+                tempDir.resolve("second.csv"),
+                """
+                        rack_id,vendor_name,quantity,order_date,expected_delivery_date
+                        RACK-1001,Acme,3,2026-11-01,2026-11-02
+                        """);
+        var parser = new RackOrdersParser();
+
+        var first = parser.readCsv(firstCsv);
+        var second = parser.readCsv(secondCsv);
+
+        assertAll(
+                () -> assertEquals(
+                        List.of(new RackOrder("RACK-1001", "Acme", "2", "2026-11-01", "2026-11-02")),
+                        first.getRackOrders()),
+                () -> assertEquals(1, first.getErrorsByRecord().size()),
+                () -> assertEquals(
+                        List.of(new RackOrder("RACK-1001", "Acme", "3", "2026-11-01", "2026-11-02")),
+                        second.getRackOrders()),
+                () -> assertTrue(second.getErrorsByRecord().isEmpty()));
     }
 }

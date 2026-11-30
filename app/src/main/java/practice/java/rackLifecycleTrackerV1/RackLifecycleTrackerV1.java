@@ -76,7 +76,6 @@ public class RackLifecycleTrackerV1 implements Observable {
                         currentRack.getRackId(), source, destination, LocalDateTime.now());
                 historyService.addTransition(newTransition);
                 notifyListeners(newTransition);
-
             } else {
                 throw new RuntimeException(
                         "The transition you have requested is in valid, please try again.");

@@ -4,12 +4,10 @@ import java.time.LocalDate;
 import java.util.List;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.Test;
-import org.springframework.boot.test.context.SpringBootTest;
 import practice.java.deviationRulesEngine.enums.Status;
 import practice.java.deviationRulesEngine.rules.BuildDelayRule;
 import practice.java.deviationRulesEngine.rules.MaterialShortageRule;
 
-@SpringBootTest
 @Slf4j
 public class RulesEngineTest {
 

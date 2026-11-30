@@ -8,92 +8,91 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
 import java.util.Set;
 import org.apache.commons.csv.CSVFormat;
 import org.apache.commons.csv.CSVParser;
 import org.apache.commons.csv.CSVRecord;
 
 import practice.java.rackOrdersParser.validation.ValidationResult;
+import practice.java.rackOrdersParser.validation.inputs.DeliveryDates;
 import practice.java.rackOrdersParser.validation.inputs.RackIdInput;
+import practice.java.rackOrdersParser.validation.validators.DeliveryDatesValidator;
 import practice.java.rackOrdersParser.validation.validators.QuantityValidator;
 import practice.java.rackOrdersParser.validation.validators.RackIdValidator;
 import practice.java.rackOrdersParser.validation.validators.Validator;
+import practice.java.rackOrdersParser.validation.validators.VendorNameValidator;
 
 public class RackOrdersParser {
+    private static final int REQUIRED_COLUMN_COUNT = 5;
 
     private final Validator<RackIdInput> rackIdValidator = new RackIdValidator();
     private final Validator<String> quantityValidator = new QuantityValidator();
+    private final Validator<String> vendorNameValidator = new VendorNameValidator();
+    private final Validator<DeliveryDates> datesValidator = new DeliveryDatesValidator();
 
-    private List<RackOrder> orders = new ArrayList<>();
-
-    private Set<String> rackIds = new HashSet<>(); // used purely for uniqueness checking
-
-    private Map<CSVRecord, ValidationResult> results = new HashMap<>();
-
-    public void readCsv(Path filePath) throws IOException {
+    public ParseResult readCsv(Path filePath) throws IOException {
+        var parseResult = new ParseResult(filePath.toString(), new HashMap<>(), new ArrayList<>());
         CSVFormat format = CSVFormat.DEFAULT.builder().setHeader().setSkipHeaderRecord(true).get();
+        Set<String> rackIds = new HashSet<>(); // used purely for uniqueness checking
 
         try (Reader reader = Files.newBufferedReader(filePath, StandardCharsets.UTF_8);
                 CSVParser parser = format.parse(reader)) {
-
             for (CSVRecord record : parser) {
-
-                System.out.println("Record: " + record.getRecordNumber());
-                validateRow(record);
-                // TODO: Validate the row
-                // TODO: Record validation errors
-                // TODO: Create a RackOrder if valid
+                if (record.size() != REQUIRED_COLUMN_COUNT) {
+                    var resultEntry = parseResult.getErrorsByRecord().getOrDefault(record,
+                            new ValidationResult(false, new ArrayList<String>()));
+                    resultEntry.message()
+                            .add("You must have " + REQUIRED_COLUMN_COUNT + " properly populated in the CSV.");
+                    parseResult.getErrorsByRecord().put(record, resultEntry);
+                    continue;
+                }
+                validateRow(record, rackIds, parseResult);
             }
         }
+        return parseResult;
     }
 
-    private void validateRow(CSVRecord record) {
+    private void validateRow(CSVRecord record, Set<String> rackIds, ParseResult parseResult) {
         String rackId = record.get("rack_id");
         String vendor = record.get("vendor_name");
         String quantity = record.get("quantity");
         String orderDate = record.get("order_date");
         String deliveryDate = record.get("expected_delivery_date");
 
-        var rackIdValidationResult = getRackIdResult(record, rackId, vendor, quantity, orderDate, deliveryDate);
-        var quantityValidationResult = getQuantityResult(record, rackId, vendor, quantity, orderDate, deliveryDate);
+        var rackIdValidationResult = rackIdValidator
+                .validate(new RackIdInput(rackId, rackIds.contains(rackId) ? false : true));
+        var quantityValidationResult = quantityValidator.validate(quantity);
+        var vendorNameValidationResult = vendorNameValidator.validate(vendor);
+        var datesValidationResult = datesValidator.validate(new DeliveryDates(orderDate, deliveryDate));
 
-        if (rackIdValidationResult.isValid() && quantityValidationResult.isValid()) {
-            orders.add(
+        if (allValidationsPassed(rackIdValidationResult, quantityValidationResult, vendorNameValidationResult,
+                datesValidationResult)) {
+            parseResult.getRackOrders().add(
                     new RackOrder(
                             rackId, vendor, quantity, orderDate, deliveryDate));
+            rackIds.add(rackId);
         } else {
-            var resultEntry = results.getOrDefault(record, new ValidationResult(false, new ArrayList<String>()));
+            var resultEntry = parseResult.getErrorsByRecord().getOrDefault(record,
+                    new ValidationResult(false, new ArrayList<String>()));
             if (resultEntry != null) {
                 if (!rackIdValidationResult.isValid())
                     resultEntry.message().addAll(rackIdValidationResult.message());
                 if (!quantityValidationResult.isValid())
                     resultEntry.message().addAll(quantityValidationResult.message());
-                results.put(record, resultEntry);
+                if (!vendorNameValidationResult.isValid())
+                    resultEntry.message().addAll(vendorNameValidationResult.message());
+                if (!datesValidationResult.isValid())
+                    resultEntry.message().addAll(datesValidationResult.message());
+                parseResult.getErrorsByRecord().put(record, resultEntry);
             }
-
         }
-
     }
 
-    private ValidationResult getRackIdResult(CSVRecord record, String rackId, String vendor, String quantity,
-            String orderDate,
-            String deliveryDate) {
-        var rackIdResult = rackIdValidator.validate(
-                new RackIdInput(rackId, rackIds.contains(rackId) ? false : true));
-        if (rackIdResult.isValid())
-            rackIds.add(rackId);
-
-        return rackIdResult;
-    }
-
-    private ValidationResult getQuantityResult(CSVRecord record, String rackId, String vendor, String quantity,
-            String orderDate,
-            String deliveryDate) {
-        var quantityResult = quantityValidator.validate(
-                quantity);
-        return quantityResult;
+    private boolean allValidationsPassed(ValidationResult rackIdValidationResult,
+            ValidationResult quantityValidationResult, ValidationResult vendorNameValidationResult,
+            ValidationResult datesValidationResult) {
+        return rackIdValidationResult.isValid() && quantityValidationResult.isValid()
+                && vendorNameValidationResult.isValid() && datesValidationResult.isValid();
     }
 }
 
