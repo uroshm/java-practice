@@ -1,4 +1,4 @@
-package practice.java.coursePrereqs;
+package practice.java.leetcode;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;

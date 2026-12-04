@@ -1,4 +1,4 @@
-package practice.java.searchRotatedArray;
+package practice.java.leetcode;
 
 public class SearchRotatedArrayProblem {
 

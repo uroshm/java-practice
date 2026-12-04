@@ -38,3 +38,4 @@ Thumbs.db
 *.keystore
 
 docs
+app/.factorypath
