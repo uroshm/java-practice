@@ -15,17 +15,31 @@ public class SearchRotatedArrayProblem {
             int mid = left + ((right - left) / 2);
             if (nums[mid] == target)
                 return mid;
-            if (nums[mid] > nums[left] && target < nums[mid]) {
-                if (target >= nums[left]) {
+            else if (isLeftSideSorted(nums, left, mid)) {
+                if (target >= nums[left] && target < nums[mid]) {
+                    right = mid - 1; // left hand sorted, and target is in that range (i.e. < mid)
                 } else {
+                    left = mid + 1; // left hand sorted, but our target is outside that ranage
                 }
-                right = mid;
             }
-            if (mid < right && target > nums[mid]) {
-                left = mid + 1;
+
+            else if (isRightSideSorted(nums, right, mid)) {
+                if (target <= nums[right] && target > nums[mid]) {
+                    left = mid + 1; // right hand sorted, and target is in that range (i.e. < mid)
+                } else {
+                    right = mid - 1; // left hand sorted, but our target is outside that ranage
+                }
             }
         }
         return -1;
+    }
+
+    private boolean isLeftSideSorted(int[] nums, int left, int mid) {
+        return nums[left] <= nums[mid];
+    }
+
+    private boolean isRightSideSorted(int[] nums, int right, int mid) {
+        return nums[mid] <= nums[right];
     }
 }
 
