@@ -3,7 +3,6 @@ package practice.java.amazon.minTruckCapacity;
 public class MinTruckCapacity {
 
     public int minShipCapacity(int[] weights, int days) {
-
         int sum = 0;
         int left = 0;
         for (var weight : weights) {
@@ -48,6 +47,6 @@ public class MinTruckCapacity {
 /*
  * weights = new int[]{1, 2, 3, 4, 5};
  * days = 3;
- * 
+ *
  * answer = 6
  */
